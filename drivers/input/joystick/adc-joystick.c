@@ -16,6 +16,7 @@
 struct adc_joystick_axis {
 	u32 code;
 	bool inverted;
+	bool read_raw;
 };
 
 struct adc_joystick {
@@ -41,7 +42,11 @@ static void adc_joystick_poll(struct input_dev *input)
 	int i, val, ret;
 
 	for (i = 0; i < joy->num_chans; i++) {
-		ret = iio_read_channel_raw(&joy->chans[i], &val);
+		if (joy->axes[i].read_raw)
+			ret = iio_read_channel_raw(&joy->chans[i], &val);
+		else
+			ret = iio_read_channel_processed(&joy->chans[i], &val);
+
 		if (ret < 0)
 			return;
 		if (joy->axes[i].inverted)
@@ -231,7 +236,7 @@ static int adc_joystick_probe(struct platform_device *pdev)
 	struct adc_joystick *joy;
 	struct input_dev *input;
 	unsigned int poll_interval = 0;
-	unsigned int num_chans;
+	unsigned int num_chans, i;
 	int error;
 
 	chans = devm_iio_channel_get_all(dev);
@@ -279,6 +284,14 @@ static int adc_joystick_probe(struct platform_device *pdev)
 		return error;
 
 	if (poll_interval != 0) {
+		for (i = 0; i < num_chans; i++) {
+			error = iio_channel_has_attribute(&chans[i], IIO_CHAN_INFO_RAW);
+			if (error < 0)
+				return dev_err_probe(dev, error,
+						     "Unable to query IIO channel %u\n", i);
+			joy->axes[i].read_raw = error;
+		}
+
 		input_setup_polling(input, adc_joystick_poll);
 		input_set_poll_interval(input, poll_interval);
 	} else {
