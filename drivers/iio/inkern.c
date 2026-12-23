@@ -945,6 +945,19 @@ int iio_get_channel_type(struct iio_channel *chan, enum iio_chan_type *type)
 }
 EXPORT_SYMBOL_NS_GPL(iio_get_channel_type, "IIO_CONSUMER");
 
+int iio_channel_has_attribute(struct iio_channel *chan,
+			      enum iio_chan_info_enum attribute)
+{
+	struct iio_dev_opaque *iio_dev_opaque = to_iio_dev_opaque(chan->indio_dev);
+
+	guard(mutex)(&iio_dev_opaque->info_exist_lock);
+	if (!chan->indio_dev->info)
+		return -ENODEV;
+
+	return iio_channel_has_info(chan->channel, attribute);
+}
+EXPORT_SYMBOL_NS_GPL(iio_channel_has_attribute, "IIO_CONSUMER");
+
 static int iio_channel_write(struct iio_channel *chan, int val, int val2,
 			     enum iio_chan_info_enum info)
 {

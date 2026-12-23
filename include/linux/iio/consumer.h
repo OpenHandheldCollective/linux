@@ -357,6 +357,16 @@ int iio_get_channel_type(struct iio_channel *channel,
 			 enum iio_chan_type *type);
 
 /**
+ * iio_channel_has_attribute() - check whether a channel advertises an attribute
+ * @chan:		The channel being queried.
+ * @attribute:		The info attribute to check.
+ *
+ * Returns 1 if advertised, 0 if absent, or an error code
+ */
+int iio_channel_has_attribute(struct iio_channel *chan,
+			      enum iio_chan_info_enum attribute);
+
+/**
  * iio_read_channel_offset() - read the offset value for a channel
  * @chan:		The channel being queried.
  * @val:		First part of value read back.
