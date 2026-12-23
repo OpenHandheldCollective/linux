@@ -31,11 +31,13 @@
 / {
 	model = "AYANEO Pocket DS";
 	compatible = "ayaneo,pocket-ds", "qcom,qcs8550", "qcom,sm8550";
+	chassis-type = "handset";
 
 	aliases {
 		serial0 = &uart7;
 		serial1 = &uart14;
 		serial2 = &uart11;
+		hsuart0 = &uart11;
 	};
 
 	chosen {
@@ -53,6 +55,8 @@
 			linux,code = <KEY_VOLUMEUP>;
 			gpios = <&pm8550_gpios 6 GPIO_ACTIVE_LOW>;
 			debounce-interval = <15>;
+			linux,can-disable;
+			wakeup-source;
 		};
 	};
 
@@ -212,7 +216,9 @@
 		model = "SM8550-APS";
 
 		audio-routing = "SpkrLeft IN", "WSA_SPK1 OUT",
-				"SpkrRight IN", "WSA_SPK2 OUT";
+				"SpkrRight IN", "WSA_SPK2 OUT",
+				"VA DMIC0", "vdd-micb",
+				"VA DMIC1", "vdd-micb";
 
 		wsa-dai-link {
 			link-name = "WSA Playback";
@@ -242,6 +248,22 @@
 
 			cpu {
 				sound-dai = <&q6apmbedai VA_CODEC_DMA_TX_0>;
+			};
+
+			platform {
+				sound-dai = <&q6apm>;
+			};
+		};
+
+		dp0-dai-link {
+			link-name = "DP0 Playback";
+
+			codec {
+				sound-dai = <&mdss_dp0>;
+			};
+
+			cpu {
+				sound-dai = <&q6apmbedai DISPLAY_PORT_RX_0>;
 			};
 
 			platform {
@@ -1001,6 +1023,42 @@
 
 &mdss_dp0_out {
 	data-lanes = <0 1 2 3>;
+	sound-name-prefix = "Display Port0";
+};
+
+&mdss_dsi0 {
+	vdda-supply = <&vreg_l3e_1p2>;
+	status = "okay";
+
+	panel@0 {
+		compatible = "ayaneo,pocketds-panel-top", "chipone,icna3512";
+		reg = <0>;
+
+		pinctrl-0 = <&sde_dsi0_active>, <&sde_te_default>;
+		pinctrl-1 = <&sde_dsi0_suspend>, <&sde_te_default>;
+		pinctrl-names = "default", "sleep";
+
+		vddio-supply = <&vreg_l12b_1p8>;
+		vci-supply = <&vreg_l13b_3p0>;
+		reset-gpios = <&tlmm 133 GPIO_ACTIVE_LOW>;
+		rotation = <270>;
+
+		port {
+			panel0_in: endpoint {
+				remote-endpoint = <&mdss_dsi0_out>;
+			};
+		};
+	};
+};
+
+&mdss_dsi0_out {
+	remote-endpoint = <&panel0_in>;
+	data-lanes = <0 1 2 3>;
+};
+
+&mdss_dsi0_phy {
+	vdds-supply = <&vreg_l1e_0p88>;
+	status = "okay";
 };
 
 &mdss_dsi1 {
@@ -1640,6 +1698,21 @@
 		bias-disable;
 	};
 
+	sde_dsi0_active: sde-dsi0-active-state {
+		pins = "gpio133";
+		function = "gpio";
+		drive-strength = <8>;
+		bias-disable;
+		output-high;
+	};
+
+	sde_dsi0_suspend: sde-dsi0-suspend-state {
+		pins = "gpio133";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+
 	sde_dsi1_active: sde-dsi1-active-state {
 		pins = "gpio137";
 		function = "gpio";
@@ -1651,6 +1724,13 @@
 	sde_dsi1_suspend: sde-dsi1-suspend-state {
 		pins = "gpio137";
 		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+
+	sde_te_default: sde-te-default-state {
+		pins = "gpio86";
+		function = "mdp_vsync";
 		drive-strength = <2>;
 		bias-pull-down;
 	};

@@ -229,6 +229,7 @@ dtb-$(CONFIG_ARCH_QCOM)	+= qcs8550-ayntec-odin2.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= qcs8550-ayntec-odin2mini.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= qcs8550-ayntec-odin2portal.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= qcs8550-ayntec-thor.dtb
+dtb-$(CONFIG_ARCH_QCOM)	+= qcs8550-ayaneo-pocket-ds.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= qcs8550-ayaneo-pocketace.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= qcs8550-ayaneo-pocketdmg.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= qcs8550-ayaneo-pocketevo.dtb
